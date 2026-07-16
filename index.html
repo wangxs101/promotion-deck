@@ -1026,5 +1026,55 @@ section{ position:relative; z-index:2; }
   });
 })();
 </script>
+<!-- ===================== IMAGE LIGHTBOX ===================== -->
+<style id="lb-style">
+  #lightbox{ position:fixed; inset:0; z-index:9999; display:none; overflow:auto;
+    background:rgba(20,18,14,.92); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);
+    cursor:zoom-out; text-align:center; }
+  #lightbox.open{ display:block; }
+  #lightbox::before{ content:''; display:inline-block; height:100%; vertical-align:middle; }
+  #lightbox img{ display:inline-block; vertical-align:middle; max-width:96vw; max-height:94vh;
+    object-fit:contain; background:#fff; box-shadow:0 12px 60px rgba(0,0,0,.55); cursor:zoom-in; }
+  #lightbox img.zoomed{ max-width:none; max-height:none; cursor:zoom-out; }
+  #lightbox .lb-close{ position:fixed; top:16px; right:20px; width:40px; height:40px; border-radius:50%;
+    border:1px solid rgba(255,255,255,.4); background:rgba(0,0,0,.4); color:#fff; font-size:20px;
+    line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; z-index:2; }
+  #lightbox .lb-hint{ position:fixed; bottom:14px; left:50%; transform:translateX(-50%); z-index:2;
+    color:rgba(255,255,255,.72); font-family:var(--mono,monospace); font-size:12px; letter-spacing:.05em;
+    background:rgba(0,0,0,.3); padding:5px 12px; border-radius:999px; white-space:nowrap; }
+  @media print{ #lightbox{ display:none !important; } }
+</style>
+<script>
+/* In-page image lightbox — click any content image to enlarge; no page jump. */
+(function(){
+  'use strict';
+  var lb = document.createElement('div'); lb.id = 'lightbox';
+  var img = document.createElement('img'); img.alt = '';
+  var close = document.createElement('button'); close.className = 'lb-close'; close.setAttribute('aria-label','关闭'); close.innerHTML = '&#10005;';
+  var hint = document.createElement('div'); hint.className = 'lb-hint'; hint.textContent = '点击图片可再放大 · 点击空白处 / Esc 关闭';
+  lb.appendChild(img); lb.appendChild(close); lb.appendChild(hint);
+  document.body.appendChild(lb);
+
+  function show(src, alt){ img.className=''; img.src = src; img.alt = alt || ''; lb.classList.add('open'); document.documentElement.style.overflow='hidden'; }
+  function hide(){ lb.classList.remove('open'); img.src=''; img.className=''; document.documentElement.style.overflow=''; }
+  function pickSrc(a, im){
+    if (a){ var h = a.getAttribute('href') || ''; if (/\.(png|jpe?g|webp|gif|svg)(\?|$)/i.test(h)) return h; }
+    return im.currentSrc || im.src;
+  }
+  // capture phase: run before any navigation / slide-advance handler
+  document.addEventListener('click', function(e){
+    var im = e.target.closest ? e.target.closest('img') : null;
+    if (!im || im.closest('#lightbox')) return;
+    var src = pickSrc(im.closest('a'), im);
+    if (!src) return;
+    e.preventDefault(); e.stopPropagation();
+    show(src, im.getAttribute('alt'));
+  }, true);
+  img.addEventListener('click', function(e){ e.stopPropagation(); img.classList.toggle('zoomed'); });
+  lb.addEventListener('click', function(e){ e.stopPropagation(); hide(); });
+  close.addEventListener('click', function(e){ e.stopPropagation(); hide(); });
+  document.addEventListener('keydown', function(e){ if (lb.classList.contains('open') && e.key === 'Escape'){ e.stopPropagation(); hide(); } }, true);
+})();
+</script>
 </body>
 </html>
